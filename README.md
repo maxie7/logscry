@@ -1348,7 +1348,7 @@ checking. A record of an anomaly has these keys:
 | `explanation.error` | string | Why the state is `unavailable`; `""` otherwise |
 | `explanation.at` | string | RFC3339 in UTC (`…Z`); when that state was reached |
 
-**`score` is the decimal sum of its weights from `TODO-VERSION`.** Before it, a sum could land
+**`score` is the decimal sum of its weights from `v0.12.46`.** Before it, a sum could land
 one step below its decimal value, because the weights were added in binary floating point. With
 the default config the export printed `1.3499999999999999` for a new template at `ERROR` on
 stderr, so `jq 'select(.score >= 1.35)'` dropped it, but no escalation decision changed. With a

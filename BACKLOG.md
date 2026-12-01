@@ -7983,7 +7983,7 @@ tool, recorded here so the reasoning survives. Epic numbers stay reserved for fe
       **Out of scope:** burst rates, the multiplier and the baseline, which are measured values,
       not decimal sums. Nothing found on the way; nothing filed.
 
-      Released as **TODO-VERSION**.
+      Released as **v0.12.46**.
 
 - [x] **`Restore` resolves a nested mapping by rule, not by map order** — #50, filed from the
       rejected widening of detector 4 in #46. `Restore` ranged over `m.byToken`, a Go map, and
