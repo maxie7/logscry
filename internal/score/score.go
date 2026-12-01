@@ -121,12 +121,12 @@ type Config struct {
 // line by itself.
 //
 // 0.45 rather than 0.4 or 0.5, given the severity weights either side of it: 0.4 would
-// put novel + ERROR exactly ON the threshold, and a decision boundary that depends on
-// float equality is one retune away from silently never firing. 0.5 would put novel +
-// WARN + stderr exactly on it, which starts escalating new warnings on stderr-only
-// sources — a large population, and the same cry-wolf failure in a new place. 0.45
-// leaves margin on both sides: 0.95 is the quiet ceiling, 1.05 the first combination
-// that fires.
+// put novel + ERROR exactly ON the threshold. A score is the decimal sum of its weights
+// (see decimalSum), so that would fire, but a policy that sits on its own boundary
+// flips with any retune of either side. 0.5 would put novel + WARN + stderr exactly on
+// it, which starts escalating new warnings on stderr-only sources — a large population,
+// and the same cry-wolf failure in a new place. 0.45 leaves margin on both sides: 0.95
+// is the quiet ceiling, 1.05 the first combination that fires.
 //
 // Note what is absent: a steady stream escalates at no rate whatsoever. A service
 // emitting one line a second and one emitting ten thousand are both simply running.
@@ -615,6 +615,13 @@ func (s *Scorer) levelWeight(level string) float64 {
 // is not a detail — the weights are calibrated against it, and a fatal-class line
 // scores exactly 1.00 against a threshold of exactly 1.00. Flip this to a strict
 // comparison and a crash goes silent. TestThresholdIsInclusive pins it.
+//
+// total is the canonical score, the decimal sum of the weights (see decimalSum), so a
+// threshold equal to a summed score fires on it: --threshold 0.9 escalates stderr +
+// ERROR. The threshold itself is not rounded. It is one parsed decimal, correctly
+// rounded like the score, and rounding is monotone: a score at or above it in decimal
+// is at or above it here, and one below it by at least the grid's step stays below.
+// Rounding it would move a deliberately finer threshold onto the grid.
 //
 // Everything that fails a gate is counted, never dropped from the data: it still
 // flows to the stream and the aggregated view, it just does not interrupt anyone.
