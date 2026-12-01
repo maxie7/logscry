@@ -231,3 +231,15 @@ func TestScoreIsTheDecimalSumOfAnyWeights(t *testing.T) {
 		}
 	}
 }
+
+// TestScoreTooLargeForTheGridIsLeftAlone: a sum with no room for nine decimal places is not
+// rounded. Rounding 1e300 would overflow x*grid to +Inf, a score the export cannot write.
+func TestScoreTooLargeForTheGridIsLeftAlone(t *testing.T) {
+	cfg := matrixConfig()
+	cfg.Weights.Novelty = 1e300
+	f := newFixture(t, cfg, nil)
+
+	if res := f.feed(line("cart <NUM> rejected by the pricing service"), t0); res.Score != 1e300 {
+		t.Errorf("a novelty weight of 1e300 scored %v, want it unchanged", res.Score)
+	}
+}

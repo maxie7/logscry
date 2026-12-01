@@ -329,6 +329,9 @@ func (s *Scorer) Evaluate(line model.LogLine, tmpl *model.Template, prevLastSeen
 		res.Reasons = append(res.Reasons, why...)
 	}
 
+	// The one canonical score: decide, the request, the pipeline, the TUI and the export
+	// all read this value.
+	res.Score = decimalSum(res.Score)
 	res.Escalate = s.decide(tmpl, res.Score, now)
 	if res.Escalate {
 		// The flag's identity is minted here, where the flag is decided, because this is
@@ -558,6 +561,36 @@ func (s *Scorer) severity(line model.LogLine) (float64, []string) {
 		total = limit
 	}
 	return total, reasons
+}
+
+// grid is the resolution a score is kept at: nine decimal places, far finer than any weight
+// anyone writes (the defaults have two).
+const grid = 1e9
+
+// gridSpan is where the grid stops being exact: below it, x*grid rounds to an integer a float64
+// holds exactly.
+const gridSpan = (1 << 53) / grid
+
+// decimalSum rounds a sum of weights onto the grid, so a score is the decimal sum of its weights
+// and not the float64 one: 0.3 + 0.6 is 0.9, not 0.8999999999999999.
+//
+// For weights with at most nine decimal places the result is exactly strconv.ParseFloat of the
+// decimal sum. The sum is at most four weights and three additions, so its error is below
+// 5*2^-53 of the weights' total, and the multiply adds no more than that. That is under half a
+// step of the grid while the weights total less than about 900,000. The rounded k is then exact,
+// and k/grid is a correctly rounded division, which is what ParseFloat returns.
+//
+// The SeverityMax cap needs no rounding of its own. A subtotal whose decimal value is above or
+// below the cap is at least a grid step from it and lands on the right side; one that equals it
+// is within the error either way and rounds to the same total.
+//
+// A sum too large for nine places, or infinite, is left as it is: there the grid is not exact, and
+// past about 1.8e299 x*grid overflows to +Inf, which the export cannot write.
+func decimalSum(x float64) float64 {
+	if math.Abs(x) >= gridSpan {
+		return x
+	}
+	return math.Round(x*grid) / grid
 }
 
 // levelWeight maps a canonical level (see pipeline.Normalize) to its weight. DEBUG,
