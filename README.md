@@ -1338,7 +1338,7 @@ checking. A record of an anomaly has these keys:
 | `count_at_flag` | number | Occurrences of this template **when it was flagged** |
 | `first_seen` | string | RFC3339 in UTC (`…Z`); the template's first occurrence |
 | `last_seen_at_flag` | string | RFC3339 in UTC (`…Z`); its last occurrence **when it was flagged** |
-| `score` | number | The escalation score |
+| `score` | number | The escalation score: exactly the decimal sum of the weights that fired, to nine decimal places, e.g. `1.35` |
 | `reasons` | array | Why it escalated, e.g. `["novel template (first seen)", "level ERROR"]` |
 | `explanation.state` | string | `explained`, `unavailable`, or `not_requested` (dry-run) |
 | `explanation.summary` | string | One-line "what happened" |
@@ -1347,6 +1347,13 @@ checking. A record of an anomaly has these keys:
 | `explanation.truncated` | bool | `true` when the answer was salvaged from a stream that died — real, but short |
 | `explanation.error` | string | Why the state is `unavailable`; `""` otherwise |
 | `explanation.at` | string | RFC3339 in UTC (`…Z`); when that state was reached |
+
+**`score` is the decimal sum of its weights from `v0.12.46`.** Before it, a sum could land
+one step below its decimal value, because the weights were added in binary floating point. With
+the default config the export printed `1.3499999999999999` for a new template at `ERROR` on
+stderr, so `jq 'select(.score >= 1.35)'` dropped it, but no escalation decision changed. With a
+threshold equal to a summed score, such as `--threshold 0.9` for stderr + `ERROR`, that score
+never fired.
 
 **`template_hash` and `pattern` changed for logfmt lines in `v0.12.0`.** Before it, a line
 like `time="…" level=error msg="disk full"` was recorded as `time=<STR> level=error msg=<STR>`.

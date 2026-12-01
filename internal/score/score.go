@@ -121,12 +121,12 @@ type Config struct {
 // line by itself.
 //
 // 0.45 rather than 0.4 or 0.5, given the severity weights either side of it: 0.4 would
-// put novel + ERROR exactly ON the threshold, and a decision boundary that depends on
-// float equality is one retune away from silently never firing. 0.5 would put novel +
-// WARN + stderr exactly on it, which starts escalating new warnings on stderr-only
-// sources — a large population, and the same cry-wolf failure in a new place. 0.45
-// leaves margin on both sides: 0.95 is the quiet ceiling, 1.05 the first combination
-// that fires.
+// put novel + ERROR exactly ON the threshold. A score is the decimal sum of its weights
+// (see decimalSum), so that would fire, but a policy that sits on its own boundary
+// flips with any retune of either side. 0.5 would put novel + WARN + stderr exactly on
+// it, which starts escalating new warnings on stderr-only sources — a large population,
+// and the same cry-wolf failure in a new place. 0.45 leaves margin on both sides: 0.95
+// is the quiet ceiling, 1.05 the first combination that fires.
 //
 // Note what is absent: a steady stream escalates at no rate whatsoever. A service
 // emitting one line a second and one emitting ten thousand are both simply running.
@@ -329,6 +329,9 @@ func (s *Scorer) Evaluate(line model.LogLine, tmpl *model.Template, prevLastSeen
 		res.Reasons = append(res.Reasons, why...)
 	}
 
+	// The one canonical score: decide, the request, the pipeline, the TUI and the export
+	// all read this value.
+	res.Score = decimalSum(res.Score)
 	res.Escalate = s.decide(tmpl, res.Score, now)
 	if res.Escalate {
 		// The flag's identity is minted here, where the flag is decided, because this is
@@ -560,6 +563,36 @@ func (s *Scorer) severity(line model.LogLine) (float64, []string) {
 	return total, reasons
 }
 
+// grid is the resolution a score is kept at: nine decimal places, far finer than any weight
+// anyone writes (the defaults have two).
+const grid = 1e9
+
+// gridSpan is where the grid stops being exact: below it, x*grid rounds to an integer a float64
+// holds exactly.
+const gridSpan = (1 << 53) / grid
+
+// decimalSum rounds a sum of weights onto the grid, so a score is the decimal sum of its weights
+// and not the float64 one: 0.3 + 0.6 is 0.9, not 0.8999999999999999.
+//
+// For weights with at most nine decimal places the result is exactly strconv.ParseFloat of the
+// decimal sum. The sum is at most four weights and three additions, so its error is below
+// 5*2^-53 of the weights' total, and the multiply adds no more than that. That is under half a
+// step of the grid while the weights total less than about 900,000. The rounded k is then exact,
+// and k/grid is a correctly rounded division, which is what ParseFloat returns.
+//
+// The SeverityMax cap needs no rounding of its own. A subtotal whose decimal value is above or
+// below the cap is at least a grid step from it and lands on the right side; one that equals it
+// is within the error either way and rounds to the same total.
+//
+// A sum too large for nine places, or infinite, is left as it is: there the grid is not exact, and
+// past about 1.8e299 x*grid overflows to +Inf, which the export cannot write.
+func decimalSum(x float64) float64 {
+	if math.Abs(x) >= gridSpan {
+		return x
+	}
+	return math.Round(x*grid) / grid
+}
+
 // levelWeight maps a canonical level (see pipeline.Normalize) to its weight. DEBUG,
 // INFO, and TRACE carry none.
 func (s *Scorer) levelWeight(level string) float64 {
@@ -582,6 +615,13 @@ func (s *Scorer) levelWeight(level string) float64 {
 // is not a detail — the weights are calibrated against it, and a fatal-class line
 // scores exactly 1.00 against a threshold of exactly 1.00. Flip this to a strict
 // comparison and a crash goes silent. TestThresholdIsInclusive pins it.
+//
+// total is the canonical score, the decimal sum of the weights (see decimalSum), so a
+// threshold equal to a summed score fires on it: --threshold 0.9 escalates stderr +
+// ERROR. The threshold itself is not rounded. It is one parsed decimal, correctly
+// rounded like the score, and rounding is monotone: a score at or above it in decimal
+// is at or above it here, and one below it by at least the grid's step stays below.
+// Rounding it would move a deliberately finer threshold onto the grid.
 //
 // Everything that fails a gate is counted, never dropped from the data: it still
 // flows to the stream and the aggregated view, it just does not interrupt anyone.

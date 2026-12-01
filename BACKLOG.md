@@ -7911,6 +7911,80 @@ tool, recorded here so the reasoning survives. Epic numbers stay reserved for fe
 
       Released as **v0.12.45**.
 
+- [x] **A score is the decimal sum of its weights** — #180, found in real use: an export record
+      for a new template at `ERROR` on stderr carried `"score": 1.3499999999999999`, the README's
+      1.35, and `--threshold 0.9` never escalated stderr + `ERROR`, the README's 0.90. `Evaluate`
+      added the weights in float64, where `0.3 + 0.6` is `0.8999999999999999`, and decided on that
+      sum. With the default config the export printed the noisy value, but no escalation decision
+      changed: none of the 32 combinations of novelty, burst, stream and level sits within float
+      noise of 1.0 except the exact 1.0s.
+
+      **Decisions.**
+      1. **Round the final sum onto a 1e-9 grid, once, in `Evaluate` before `decide`.**
+         `decimalSum` is `math.Round(x*1e9) / 1e9`. `decide`, the escalation request, the pipeline,
+         the TUI and the export all read that one value; none derives a score from the weights.
+         Fixed-point weights lose: converting each weight is the same rounding at four sites
+         instead of one, plus an int64 overflow path for weights nothing bounds. `big.Rat` or a
+         string round trip allocates per line, and rounding only what is shown leaves `decide` on
+         the other value.
+      2. **Nine places, by the error bound.** The longest sum is four weights and three additions,
+         so it errs by under 5·2⁻⁵³ of the weights' total, multiply included. That is under half a
+         grid step while the weights total less than about 900,000. The rounded integer is then
+         exact, and dividing it by 1e9 is correctly rounded, so the score is exactly
+         `strconv.ParseFloat` of the decimal sum. 1e-15 would hold only below a total of 0.9, and
+         the defaults reach 2.75. A weight with more than nine places is rounded to nine.
+      3. **The cap and the threshold need nothing of their own.** A severity subtotal whose
+         decimal value differs from `SeverityMax` is at least a grid step from it and lands on the
+         right side. One equal to it is within the error either way, and the total rounds the
+         same. The threshold is one correctly rounded decimal, and rounding is monotone, so a
+         score at or above it in decimal is at or above it here. Rounding the threshold would move
+         a deliberately finer one onto the grid. `TestThresholdIsInclusive` is unchanged.
+      4. **A sum past 2⁵³/1e9 is left as it is.** There the grid is not exact, and a 1e300 weight
+         would overflow `x*1e9` to +Inf, which the export cannot write.
+
+      **Evidence, each predicted first.** v0.12.45 is `git archive v0.12.45`, built beside the
+      branch.
+
+      | | Predicted | v0.12.45 | branch |
+      |---|---|---|---|
+      | Ten boots, 58,172 entries, `--replay --explain-dry-run --plain --export`, default flags | same escalations, same stdout; only records at `1.3499999999999999` change, to `1.35` | 59 records, 24 of them at `1.3499999999999999` | same 59, the 24 at `1.35`, nothing else moved (held) |
+      | The same, `--warmup 0 --warmup-lines 0` | as above | 165 records, 108 at `1.3499999999999999` | same 165, the 108 at `1.35`, nothing else moved (held) |
+      | `Evaluate`, known stderr + `ERROR` / plain line, 30 runs interleaved | +1 to +3 ns | 255.2 / 93.6 ns | 256.2 / 95.0 ns, +1.0 / +1.3 ns (held) |
+      | `FuzzScoreIsDecimalSum`, 3 minutes, weights totalling under 800,000 | 0 failures | | 14,347,846 execs, 148 new inputs, 0 failures (held) |
+
+      Every boot had at least one such record, so no boot's export is byte-identical. The stdout
+      prints `%.2f` and is. The fuzz target ran from an archived copy and is not in the tree; run
+      on the subtotal-only mutant below, it failed within a minute.
+
+      **Tests.** Red on main by assertion, through existing API only:
+      - `TestThresholdEqualToASummedScoreFires` (`internal/config`): `--threshold 0.9`, as a flag
+        and in YAML, through `Load` and the pipeline, escalates a known stderr + `ERROR` line.
+        `--cache-ttl 0` is the cache disabled: `Hit` misses once no time is left on an entry.
+      - `TestExportedScoreIsTheDecimalSum` (`internal/pipeline`): the export's bytes carry
+        `"score":1.35,`.
+      - `TestScoreIsTheDecimalSumOfTheDefaults` and `TestScoreIsTheDecimalSumOfAnyWeights`
+        (`internal/score`): every combination against an exact `math/big` sum converted once, for
+        the defaults and 64 seeded sets of weights with up to nine places. The threshold sits at
+        the row's own sum half the time, or at the default where that sum is 0. No tolerance.
+
+      With the fix: `TestScoreTooLargeForTheGridIsLeftAlone`. The existing tests keep their 1e-9
+      tolerances.
+
+      **Mutants.** Seven, each red:
+      - no rounding: all four red tests;
+      - the score rounded, `decide` on the raw sum: the threshold test and both differentials;
+      - truncation instead of rounding: all four, and four existing tests;
+      - a grid of 1e-2: the random-weights differential only, since the defaults have two places;
+      - a grid of 1e-16: all four;
+      - the severity subtotal rounded at the cap instead of the total: the random-weights
+        differential only, since on the defaults it still lands on 1.35 and 2.35;
+      - no guard past 2⁵³/1e9: the 1e300 test.
+
+      **Out of scope:** burst rates, the multiplier and the baseline, which are measured values,
+      not decimal sums. Nothing found on the way; nothing filed.
+
+      Released as **v0.12.46**.
+
 - [x] **`Restore` resolves a nested mapping by rule, not by map order** — #50, filed from the
       rejected widening of detector 4 in #46. `Restore` ranged over `m.byToken`, a Go map, and
       ran one `strings.ReplaceAll` per token, with no fixpoint. If a mapping's VALUE contained
