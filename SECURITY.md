@@ -42,14 +42,14 @@ how it is built.
 
 - **A value `--llm-anonymize` is documented to mask reaches the model endpoint**, in whole or in
   part, in a shape the README does not already list as open. "Documented to mask" means the
-  "What it masks" list in [Anonymization](README.md#anonymization---llm-anonymize). A partial
+  "What it masks" list in [Anonymization](docs/anonymization.md#anonymization---llm-anonymize). A partial
   mask counts: a new shape in which part of a documented value gets through is exactly what
   this policy is for.
 - **A request reaches a model endpoint despite `--explain-dry-run`.**
-  [Configuration](README.md#configuration) says dry-run "builds no backend and no worker pool —
-  so no request *can* be made", and [Replay](README.md#replay---replay-file) relies on that.
+  [Configuration](docs/configuration.md#configuration) says dry-run "builds no backend and no worker pool —
+  so no request *can* be made", and [Replay](docs/replay.md#replay---replay-file) relies on that.
 - **A request is sent for an escalation whose masking failed.**
-  [Anonymization](README.md#anonymization---llm-anonymize) says that if masking a payload fails,
+  [Anonymization](docs/anonymization.md#anonymization---llm-anonymize) says that if masking a payload fails,
   the escalation "is **skipped** (the card says so) rather than sent in the clear". That
   includes a host list longer than the 64-member bound. The same section states what the
   fail-closed re-scan cannot see; a leak of that kind belongs under the first item.
@@ -58,7 +58,7 @@ how it is built.
   not match `checksums.txt` ([Installation](README.md#installation)).
 - **A crafted log line or stream that crashes logscry, hangs it, or makes it execute
   anything.** logscry reads log lines as data. The only programs it starts are the command
-  given after `--` and `journalctl` for [`--journald`](README.md#journald---journald-linux-only),
+  given after `--` and `journalctl` for [`--journald`](docs/configuration.md#journald---journald-linux-only),
   and the model stage never blocks ingestion ([How it works](README.md#how-it-works)).
 
 ## Out of scope
@@ -67,17 +67,17 @@ Please do not report these privately:
 
 - **Real values in the TUI and in the `--export` file.** That is by design: with
   `--llm-anonymize` "the terminal and the cards always show the real values"
-  ([Anonymization](README.md#anonymization---llm-anonymize)), and "The values are real, even
-  with `--llm-anonymize`" ([Export](README.md#export---export-path)).
+  ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)), and "The values are real, even
+  with `--llm-anonymize`" ([Export](docs/export.md#export---export-path)).
 - **Unmasked lines sent to a local Ollama.** Nothing leaves the machine, and the README says the
-  flag is unnecessary there ([Anonymization](README.md#anonymization---llm-anonymize)).
+  flag is unnecessary there ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)).
 - **Unmasked lines sent to a remote endpoint with `--llm-anonymize` off.** Sending lines
   verbatim is the documented default, and logscry prints a one-line notice at startup when
   `--llm-url` points at a remote provider
-  ([Anonymization](README.md#anonymization---llm-anonymize)).
+  ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)).
 - **Gaps the README already names.** These are every item in
-  [Known limitations](README.md#known-limitations-v1), and every open item in
-  [Anonymization](README.md#anonymization---llm-anonymize) under "What the audit found and did
+  [Known limitations](docs/known-limitations.md#known-limitations-v1), and every open item in
+  [Anonymization](docs/anonymization.md#anonymization---llm-anonymize) under "What the audit found and did
   not close", including the shapes that section names inline as not reached. They are public
   issues already, so add a comment to the issue instead.
 - **Public hostnames in prose.** The README leaves them unmasked deliberately.
