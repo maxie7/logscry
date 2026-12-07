@@ -62,6 +62,9 @@ archives:
       - LICENSE
       - NOTICE
       - README.md
+      # The README's reference sections live in docs/; without these pages its stubs would
+      # point at nothing in the archive.
+      - docs/*.md
 
 checksum:
   # sha256 is the default algorithm. Integrity only — provenance comes from the keyless
