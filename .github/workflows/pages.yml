@@ -1,0 +1,133 @@
+name: Pages
+
+# The site is README.md at the root and docs/ under /docs/, nothing else. The build job copies
+# exactly those, plus the Jekyll config and includes from .github/pages/, into a build directory
+# and builds that; the repository root is never a Jekyll source, so Go sources, BACKLOG.md and
+# CLAUDE.md cannot reach the site. Relative links work the same on GitHub and on the site.
+# Links to repository files the site does not carry are absolute github.com URLs, so those files
+# are in the paths filter too: renaming or deleting one re-runs the link check.
+on:
+  push:
+    branches: [main]
+    paths: &site-paths
+      - README.md
+      - 'docs/**'
+      - '.github/pages/**'
+      - .github/workflows/pages.yml
+      - SECURITY.md
+      - CONTRIBUTING.md
+      - LICENSE
+      - NOTICE
+      - RECORDING.md
+      - 'examples/**'
+      - 'skills/**'
+  pull_request:
+    paths: *site-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Not named `build`: the main ruleset requires ci.yml's `build` check by that name.
+  pages-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # configure-pages, and github-metadata inside jekyll-build-pages, read the Pages site
+      # (its URL and base path) through the API.
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # The README's logo is a <picture> whose dark-scheme source is a near-white logo for
+      # GitHub's dark page. The site's content is always white, so the site copy keeps only the
+      # light logo; GitHub's view is unchanged.
+      - name: Assemble the site source
+        run: |
+          mkdir _site_src
+          cp README.md _site_src/
+          cp -R docs _site_src/docs
+          cp .github/pages/_config.yml _site_src/
+          cp -R .github/pages/_includes _site_src/
+          sed -i '/<source media="(prefers-color-scheme: dark)"/d' _site_src/README.md
+
+      # Jekyll runs every page through Liquid, so a {{ or {% in the docs would be executed or
+      # mangled on the site while GitHub shows it as written.
+      - name: Liquid guard
+        run: |
+          if grep -rnE --include='*.md' '\{\{|\{%' _site_src; then
+            echo "::error::Jekyll would read the lines above as Liquid; rephrase them"
+            exit 1
+          fi
+
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./_site_src
+          destination: ./_site
+
+      - name: Check links
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          python3 -I .github/pages/check_links.py --site _site --repo . \
+            --base-path "$BASE_PATH" --site-url "$BASE_URL" --repo-url "$REPO_URL"
+
+      # The checker must still fail on a broken fragment: one that silently stops finding
+      # anything must not stay green.
+      - name: Check the link check (negative control)
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          neg="$RUNNER_TEMP/negative-control"
+          cp -R _site "$neg"
+          echo '<a href="#no-such-fragment-in-this-page">x</a>' >> "$neg/index.html"
+          # Its output is kept out of the log, so its ::error line raises no annotation here.
+          if GITHUB_STEP_SUMMARY='' python3 -I .github/pages/check_links.py --site "$neg" --repo . \
+              --base-path "$BASE_PATH" --site-url "$BASE_URL" --repo-url "$REPO_URL" > "$neg.log"; then
+            echo "::error::the link check passed a site with a broken fragment"
+            exit 1
+          fi
+          if ! grep -q "no id 'no-such-fragment-in-this-page'" "$neg.log"; then
+            echo "::error::the link check failed, but not on the injected fragment:"
+            sed 's/^::/: :/' "$neg.log"
+            exit 1
+          fi
+          echo "The link check failed the injected broken fragment, as it must."
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./_site
+
+  pages-deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pages-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # As in GitHub's Pages starter, but on the deploy job: one deployment at a time, a newer
+    # queued run replaces an older queued one, and a deployment in progress is never cancelled.
+    # PR builds are not in this group, so they can never displace a queued deployment.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
