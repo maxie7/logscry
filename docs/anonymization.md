@@ -803,4 +803,4 @@ Treat this as a way to lower exposure to a remote provider, and do not send logs
 afford to send.
 
 A value that reaches the model although this section says it is masked is a vulnerability:
-report it privately, as [SECURITY.md](../SECURITY.md) describes, not in a public issue.
+report it privately, as [SECURITY.md](https://github.com/maxie7/logscry/blob/main/SECURITY.md) describes, not in a public issue.
