@@ -1,0 +1,20 @@
+<!-- The README's How it works diagram is a ```mermaid block: GitHub draws it, Jekyll leaves it
+     as code. Mermaid is pinned, with an SRI hash of the file in the npm tarball, and the script
+     below swaps each such block for a diagram. Without the script the block stays code. -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js" integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var nodes = [];
+    document.querySelectorAll('pre > code.language-mermaid').forEach(function (code) {
+      var pre = document.createElement('pre');
+      pre.className = 'mermaid';
+      pre.textContent = code.textContent;
+      code.parentNode.replaceWith(pre);
+      nodes.push(pre);
+    });
+    if (nodes.length && window.mermaid) {
+      mermaid.initialize({ startOnLoad: false });
+      mermaid.run({ nodes: nodes });
+    }
+  });
+</script>

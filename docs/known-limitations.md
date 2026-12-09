@@ -7,7 +7,7 @@
   unusual continuation style may still split. A buffered event is flushed after
   `--group-timeout` (`group.timeout`, default `200ms`) of idle; set it to `0` to disable
   grouping entirely. A Go frame cue is a line that holds nothing but a source position: a
-  path ending in `file.go:N`, optionally followed by the runtime's ` +0x…` offset and the
+  path ending in `file.go:N`, optionally followed by the runtime's <code> +0x…</code> offset and the
   `fp= sp= pc=` that `GOTRACEBACK=system` appends, or an assembly frame's path ending in
   `file.s:N`, which always carries the offset. Such a line continues the event before it
   even with its indentation stripped. A line that cites a position among other text is an

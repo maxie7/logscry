@@ -92,7 +92,7 @@ waits for the disk and loses nothing. Losing a record is never silent:
 - **While the run is live.** With `--plain`, one line on stderr the first time it happens:
   `logscry: export: records are being lost — the export file is not keeping up; the total
   is reported at exit`. In the TUI, the same news as a background notice, and a status-bar
-  field ` · export lost N` with the running count (absent while nothing is lost).
+  field <code> · export lost N</code> with the running count (absent while nothing is lost).
 - **At exit.** `logscry: export: N record(s) lost — the export file could not keep up`, and
   the exit status is 1 (see [Exit status](configuration.md#exit-status)), in `--plain` and the TUI alike.
 - **In the file.** The last line says how many records the file is missing:

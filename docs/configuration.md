@@ -40,7 +40,7 @@ return **empty** content with `finish_reason: length` — the escalation shows a
 unavailable rather than explained. Raise `--llm-max-tokens` (say `1024`) for such models.
 Non-reasoning instruct models like the default `gemma2:2b` are fine at 300.
 
-A full annotated config lives at [`examples/logscry.yaml`](../examples/logscry.yaml). Run
+A full annotated config lives at [`examples/logscry.yaml`](https://github.com/maxie7/logscry/blob/main/examples/logscry.yaml). Run
 `./bin/logscry -h` for every flag.
 
 ## journald (`--journald`, Linux only)

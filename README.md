@@ -27,8 +27,8 @@ a short, structured explanation — while staying quiet on everything else.
 
 ![logscry demo](docs/demo.gif)
 
-> _The GIF is added separately — see [RECORDING.md](RECORDING.md). To watch it live in
-> ~30 seconds, run the [demo compose](examples/demo)._
+> _The GIF is added separately — see [RECORDING.md](https://github.com/maxie7/logscry/blob/main/RECORDING.md). To watch it live in
+> ~30 seconds, run the [demo compose](https://github.com/maxie7/logscry/tree/main/examples/demo)._
 
 Healthy traffic scrolls on the left. One real fault — a worker that can't reach Postgres
 — escalates and lands as an explained card on the right, while the routine chatter around
@@ -152,12 +152,12 @@ while ingestion continues, and `q` quits. logscry falls back to plain line outpu
 own when stdout is not a terminal, so piping and redirecting never see escape codes
 (force it with `--plain`).
 
-The fastest way to see all of this is the **[demo](examples/demo)**: one
+The fastest way to see all of this is the **[demo](https://github.com/maxie7/logscry/tree/main/examples/demo)**: one
 `docker compose up` and one `logscry --docker-all`.
 
 ### From an AI coding agent
 
-[`skills/logscry/SKILL.md`](skills/logscry/SKILL.md) teaches an agent (Claude Code, Cursor,
+[`skills/logscry/SKILL.md`](https://github.com/maxie7/logscry/blob/main/skills/logscry/SKILL.md) teaches an agent (Claude Code, Cursor,
 Codex and others that read the `SKILL.md` format) to run logscry itself: pick the source,
 start with `--explain-dry-run`, bound a follow with `timeout`, read the `--export` file
 instead of the screen, and ask before sending anything to a remote model. Copy the
@@ -356,11 +356,11 @@ See [docs/known-limitations.md](docs/known-limitations.md#known-limitations-v1).
 ## Security
 
 Report a vulnerability privately, never in a public issue: above all, a value that reaches the
-model although `--llm-anonymize` is documented to mask it. [SECURITY.md](SECURITY.md) says how,
+model although `--llm-anonymize` is documented to mask it. [SECURITY.md](https://github.com/maxie7/logscry/blob/main/SECURITY.md) says how,
 what is in scope, and what to leave out of the report.
 
 ## License
 
-[Apache-2.0](LICENSE). See also [NOTICE](NOTICE).
+[Apache-2.0](https://github.com/maxie7/logscry/blob/main/LICENSE). See also [NOTICE](https://github.com/maxie7/logscry/blob/main/NOTICE).
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome — see [CONTRIBUTING.md](https://github.com/maxie7/logscry/blob/main/CONTRIBUTING.md).

@@ -1,0 +1,20 @@
+# Jekyll config for the GitHub Pages site. The Pages workflow copies this file, _includes/,
+# README.md and docs/ into a build directory and builds that, never the repository root.
+# Everything not set here is a GitHub Pages default: README.md becomes the index
+# (jekyll-readme-index), links to .md files become .html (jekyll-relative-links), and page
+# titles come from each page's first heading (jekyll-titles-from-headings).
+theme: jekyll-theme-cayman
+title: logscry
+description: Real-time, AI-assisted log triage. Silent on noise, speaks on signal.
+# Serve the rendered pages only, not the .md sources beside them. This also keeps the link
+# check honest: a link left pointing at a .md file would otherwise find that copy and pass.
+optional_front_matter:
+  remove_originals: true
+readme_index:
+  remove_originals: true
+# Render prose characters as GitHub does: kramdown would otherwise curl straight quotes and turn
+# "--" into an en dash, "..." into an ellipsis and "<<" into a guillemet, so a bare --flag in prose
+# would read wrong on the site.
+kramdown:
+  smart_quotes: ["apos", "apos", "quot", "quot"]
+  typographic_symbols: { hellip: "...", mdash: "---", ndash: "--", laquo: "<<", raquo: ">>", laquo_space: "<< ", raquo_space: " >>" }
