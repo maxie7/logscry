@@ -118,7 +118,8 @@ func TestPlainExportsOneLinePerStreamedAnomaly(t *testing.T) {
 	}
 	rec := recs[0]
 
-	// The full schema, as the README documents it: a consumer indexes these without checking.
+	// The full schema, as docs/export.md documents it under Schema: a consumer indexes these
+	// without checking.
 	for _, key := range []string{"kind", "template_hash", "pattern", "level", "source",
 		"count_at_flag", "first_seen", "last_seen_at_flag", "score", "reasons", "explanation"} {
 		if _, ok := rec[key]; !ok {

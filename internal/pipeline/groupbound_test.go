@@ -283,8 +283,8 @@ func TestEarlyFlushSplitsATraceInProgress(t *testing.T) {
 	}
 }
 
-// TestGroupBoundIsTheDocumentedOne: the bound is the one README and BACKLOG state, and a grouper
-// starts with it.
+// TestGroupBoundIsTheDocumentedOne: the bound is the one docs/known-limitations.md and BACKLOG
+// state, and a grouper starts with it.
 func TestGroupBoundIsTheDocumentedOne(t *testing.T) {
 	if MaxGroupBuffers != 4096 || MaxGroupBytes != 16<<20 {
 		t.Errorf("bound = %d buffers, %d bytes; want 4,096 and 16 MiB", MaxGroupBuffers, MaxGroupBytes)

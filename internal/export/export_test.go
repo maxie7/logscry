@@ -98,8 +98,8 @@ func decodeOne(t *testing.T, lines []string) map[string]any {
 }
 
 // TestRecordCarriesTheDocumentedSchema pins the file format down. The schema is a contract
-// published in the README: a consumer indexes these keys without checking they exist, so a
-// rename or an omitempty creeping in is a breaking change and must fail here first.
+// published in docs/export.md under Schema: a consumer indexes these keys without checking they
+// exist, so a rename or an omitempty creeping in is a breaking change and must fail here first.
 func TestRecordCarriesTheDocumentedSchema(t *testing.T) {
 	w, path := openTemp(t)
 	w.Flag(flagFor("abc123"))

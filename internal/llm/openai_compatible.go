@@ -25,9 +25,9 @@ const maxBodyBytes = 1 << 20
 // maxBodyBytes because SSE inflates the same answer by roughly an order of magnitude: every
 // token arrives wrapped in a whole chat.completion.chunk envelope (id, object, created,
 // model, system_fingerprint, choices, finish_reason) of ~250 bytes. A 300-token answer that
-// is ~1.5 KiB complete is ~72 KiB streamed, and at --llm-max-tokens 4096 — well within what
-// the README recommends for reasoning models — it is ~984 KiB, which would sit just under
-// maxBodyBytes and trip it the moment the model also streams `reasoning`.
+// is ~1.5 KiB complete is ~72 KiB streamed, and at --llm-max-tokens 4096 — four times the 1024
+// docs/configuration.md suggests for reasoning models — it is ~984 KiB, which would sit just
+// under maxBodyBytes and trip it the moment the model also streams `reasoning`.
 //
 // Reusing the 1 MiB cap here would therefore report a perfectly normal answer as torn, and
 // hand the user a retried, incomplete-badged card for a response that arrived fine. 8 MiB

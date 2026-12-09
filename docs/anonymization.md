@@ -299,7 +299,7 @@ patterns; the built-in rule is byte-identical. What it costs is on the template 
 placeholder stands for any run the pipeline rewrites the same way, so under `k8s` a `db.k88s` is a
 host there though not on the raw line, and the template's host gets a placeholder of its own,
 because its masked form differs from the raw line's. Changed with it, because it leaked too: a
-suffix written with a dot, `.acme` or `acme.`, never matched (this README writes the built-ins as
+suffix written with a dot, `.acme` or `acme.`, never matched (this page writes the built-ins as
 `.internal`), so every host on it was sent on both paths. The dots are now stripped, and an empty
 suffix is refused at startup, where it used to mask every dotted prefix. Measured over the same
 70,783 records: nothing changed.

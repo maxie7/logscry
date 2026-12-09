@@ -1164,7 +1164,7 @@ func buildDetectors(extraHostSuffixes []string) []detector {
 		{tagIP, mustLongest(ipv6Pattern), 0, true, false},
 		// 9d. An IPv4 address that is a LABEL inside a hostname (#54). It runs HERE, before 8, and the
 		//     out-of-sequence number is the same convention as 6's: it is a host rule, and the audit
-		//     table, the README and the issues number host rules 9a-9d.
+		//     table and the issues number host rules 9a-9d.
 		//
 		//     Until #54, 8 tagged the address on its own and every host class excludes '<', so the host
 		//     rules were blocked behind the tag and the rest of the name was sent:
@@ -1385,7 +1385,7 @@ func buildDetectors(extraHostSuffixes []string) []detector {
 		//     none of them is one the pipeline rewrites. See bareHostPattern.
 		{tagHost, bareHost, 0, false, false},
 		// 6. UUID — a fixed 8-4-4-4-12 shape. It runs HERE, after both host detectors, and the
-		//    out-of-sequence number is deliberate: the audit table, the README and the issues all
+		//    out-of-sequence number is deliberate: the audit table and the issues all
 		//    say "detector 6", "9a", "9b", so renumbering the chain to match position would
 		//    invalidate every one of them.
 		//

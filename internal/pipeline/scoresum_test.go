@@ -16,7 +16,7 @@ import (
 
 // TestExportedScoreIsTheDecimalSum reads the export's bytes, not a decoded number: a consumer
 // filtering with jq 'select(.score >= 1.35)' sees what is written. A new template at ERROR on
-// stderr is 0.45 + 0.3 + 0.6, which the README calls 1.35.
+// stderr is 0.45 + 0.3 + 0.6, which docs/export.md, Schema, calls 1.35.
 func TestExportedScoreIsTheDecimalSum(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "anomalies.jsonl")
 	w, err := export.Open(path)
