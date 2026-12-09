@@ -148,10 +148,10 @@ func (c Config) validateReplay() error {
 // normalizeAnonymizeSuffixes reads each configured bare-host suffix without its dots, on the
 // RESOLVED value, so the config file's anonymize_suffixes is held to the same rule as the flag.
 //
-// The anonymizer splices a suffix into its bare-host rule as written, after a literal dot. The
-// README spells the built-ins `.internal`, so `.acme` is the natural way to write one, and it
-// became "db..acme": it never matched, and every host on it was sent with no warning. A trailing
-// dot matched only before a word character. Both mean "acme", and are read as that (#105).
+// The anonymizer splices a suffix into its bare-host rule as written, after a literal dot.
+// docs/anonymization.md spells the built-ins `.internal`, so `.acme` is the natural way to write
+// one, and it became "db..acme": it never matched, and every host on it was sent with no warning. A
+// trailing dot matched only before a word character. Both mean "acme", and are read as that (#105).
 //
 // An empty suffix, or one that is only dots, is refused: spliced in, it was an empty alternative,
 // and the rule masked every dotted prefix ("java.lang.X" reached the model as "<HOST_1>X"). Case

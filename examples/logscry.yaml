@@ -30,7 +30,7 @@ docker:
 
 # --- Sources: the systemd journal (Linux; runs `journalctl -f -o json --all`) ---
 # Reading the SYSTEM journal needs membership of the systemd-journal group, or root —
-# without it journalctl still follows, but only your own session. See the README.
+# without it journalctl still follows, but only your own session. See docs/configuration.md, journald.
 journald:
   enabled: false # follow the journal
   unit: [] # ...or only these units (OR-combined); naming one is enough to enable

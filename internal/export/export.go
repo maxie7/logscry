@@ -89,9 +89,9 @@ type Flag struct {
 	Reasons   []string
 }
 
-// Record is one line of the file. The json tags are a stable contract documented in the
-// README — snake_case, every key always present, no omitempty, so a consumer can index
-// fields without existence checks. Times are RFC 3339 in UTC (see record).
+// Record is one line of the file. The json tags are a stable contract documented in
+// docs/export.md under Schema — snake_case, every key always present, no omitempty, so a
+// consumer can index fields without existence checks. Times are RFC 3339 in UTC (see record).
 //
 // The _at_flag suffixes are deliberate. A bare "count" reads as a running total, and this
 // one is not: a re-occurrence bumps the in-memory count and appends nothing, so the number
