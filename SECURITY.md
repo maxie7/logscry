@@ -32,16 +32,17 @@ credential was sent somewhere it should not have been, rotate it first.
 
 logscry has a single maintainer, and security reports are handled on a best-effort basis. There
 is no SLA, no promised response or fix timeline, and no bounty. A confirmed vulnerability is
-fixed in a new patch release. As with earlier anonymizer fixes, the README then says which
-releases were affected and what was sent.
+fixed in a new patch release. As with earlier anonymizer fixes, the documentation (the
+[README](README.md) and the pages under docs/) then says which releases were affected and what
+was sent.
 
 ## In scope
 
-Each item below is something the [README](README.md) says logscry does, or, for the last item,
-how it is built.
+Each item below is something the documentation says logscry does, or, for the last item, how it
+is built.
 
 - **A value `--llm-anonymize` is documented to mask reaches the model endpoint**, in whole or in
-  part, in a shape the README does not already list as open. "Documented to mask" means the
+  part, in a shape the documentation does not already list as open. "Documented to mask" means the
   "What it masks" list in [Anonymization](docs/anonymization.md#anonymization---llm-anonymize). A partial
   mask counts: a new shape in which part of a documented value gets through is exactly what
   this policy is for.
@@ -66,20 +67,20 @@ how it is built.
 Please do not report these privately:
 
 - **Real values in the TUI and in the `--export` file.** That is by design: with
-  `--llm-anonymize` "the terminal and the cards always show the real values"
+  `--llm-anonymize` "the terminal and the cards show what the log wrote"
   ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)), and "The values are real, even
   with `--llm-anonymize`" ([Export](docs/export.md#export---export-path)).
-- **Unmasked lines sent to a local Ollama.** Nothing leaves the machine, and the README says the
-  flag is unnecessary there ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)).
+- **Unmasked lines sent to a local Ollama.** Nothing leaves the machine, and the documentation says
+  the flag is unnecessary there ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)).
 - **Unmasked lines sent to a remote endpoint with `--llm-anonymize` off.** Sending lines
   verbatim is the documented default, and logscry prints a one-line notice at startup when
   `--llm-url` points at a remote provider
   ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)).
-- **Gaps the README already names.** These are every item in
+- **Gaps the documentation already names.** These are every item in
   [Known limitations](docs/known-limitations.md#known-limitations-v1), and every open item in
   [Anonymization](docs/anonymization.md#anonymization---llm-anonymize) under "What the audit found and did
   not close", including the shapes that section names inline as not reached. They are public
   issues already, so add a comment to the issue instead.
-- **Public hostnames in prose.** The README leaves them unmasked deliberately.
+- **Public hostnames in prose.** The documentation leaves them unmasked deliberately.
 - **A secret format no detector targets.** Ask for it in a public enhancement request; [#116](https://github.com/maxie7/logscry/issues/116) is
   the model for one.
