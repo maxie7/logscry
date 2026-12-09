@@ -184,11 +184,11 @@ func TestAnonymizeFlag(t *testing.T) {
 	}
 }
 
-// TestAnonymizeSuffixNormalised: a configured suffix is read without its dots. The README
-// writes the built-ins as `.internal`, so `--llm-anonymize-suffix .acme` is the natural
-// spelling, and it used to be spliced into the bare-host rule verbatim: `\.acme` needs
-// "db..acme" and never matched, so every host on it was sent on both paths. A trailing dot
-// matched only before a word character. Both are stripped from the RESOLVED value, so the
+// TestAnonymizeSuffixNormalised: a configured suffix is read without its dots.
+// docs/anonymization.md writes the built-ins as `.internal`, so `--llm-anonymize-suffix .acme`
+// is the natural spelling, and it used to be spliced into the bare-host rule verbatim: `\.acme`
+// needs "db..acme" and never matched, so every host on it was sent on both paths. A trailing
+// dot matched only before a word character. Both are stripped from the RESOLVED value, so the
 // config file is held to the same rule as the flag. Case is left alone: the rule is (?i).
 func TestAnonymizeSuffixNormalised(t *testing.T) {
 	want := []string{"acme", "acme", "acme", "eu1.acme", "Acme"}

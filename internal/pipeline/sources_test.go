@@ -96,7 +96,7 @@ func checkSources(t *testing.T, s *sourceSet) {
 
 func TestSourceBoundIsTheDocumentedOne(t *testing.T) {
 	if MaxSources != 4096 || MaxSourceBytes != 256<<10 {
-		t.Errorf("the bound is %d names, %d bytes: README and BACKLOG say 4096 and 256 KiB",
+		t.Errorf("the bound is %d names, %d bytes: docs/known-limitations.md and BACKLOG say 4096 and 256 KiB",
 			MaxSources, MaxSourceBytes)
 	}
 	if MaxSourceBytes != 64*MaxSources {
