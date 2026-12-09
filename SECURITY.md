@@ -66,7 +66,7 @@ how it is built.
 Please do not report these privately:
 
 - **Real values in the TUI and in the `--export` file.** That is by design: with
-  `--llm-anonymize` "the terminal and the cards always show the real values"
+  `--llm-anonymize` "the terminal and the cards show what the log wrote"
   ([Anonymization](docs/anonymization.md#anonymization---llm-anonymize)), and "The values are real, even
   with `--llm-anonymize`" ([Export](docs/export.md#export---export-path)).
 - **Unmasked lines sent to a local Ollama.** Nothing leaves the machine, and the README says the
