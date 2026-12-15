@@ -67,6 +67,15 @@ jobs:
             exit 1
           fi
 
+      # An install command that names a release goes stale without anyone touching it: the README
+      # still installed v0.8.0 when v0.12.46 was out. It asks GitHub for the latest release instead.
+      - name: Pinned version guard
+        run: |
+          if grep -rnE --include='*.md' '(VERSION=|releases/download/|logscry_)[^[:alnum:]]?v?[0-9]' _site_src; then
+            echo "::error::the lines above pin a release, so they go stale; resolve the latest one instead"
+            exit 1
+          fi
+
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
