@@ -64,15 +64,17 @@ takes the real-time, source-agnostic, dev-time lane it leaves open.
 
 **Download a binary** — no Go toolchain needed. Grab the archive for your OS and
 architecture from the [latest release](https://github.com/maxie7/logscry/releases/latest)
-and put `logscry` on your `PATH`:
+and put `logscry` on your `PATH`. These commands fetch the latest release for `linux_amd64`;
+for another machine, change that to `linux_arm64`, `darwin_amd64` or `darwin_arm64`. To pin a
+version, replace the first line with `VERSION=X.Y.Z`.
 
 ```sh
-VERSION=0.8.0   # the version on the releases page, without the leading v
-ARCHIVE=logscry_${VERSION}_linux_amd64.tar.gz   # or darwin_arm64, linux_arm64, …
-
-curl -sSLO "https://github.com/maxie7/logscry/releases/download/v${VERSION}/${ARCHIVE}"
-tar xzf "$ARCHIVE" logscry
-chmod +x logscry
+VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/maxie7/logscry/releases/latest) &&
+VERSION=${VERSION##*/v} &&
+ARCHIVE=logscry_${VERSION}_linux_amd64.tar.gz &&
+curl -fsSLO "https://github.com/maxie7/logscry/releases/download/v${VERSION}/${ARCHIVE}" &&
+tar xzf "$ARCHIVE" logscry &&
+chmod +x logscry &&
 ./logscry --version
 ```
 
