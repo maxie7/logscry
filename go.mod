@@ -2,7 +2,7 @@ module github.com/maxie7/logscry
 
 go 1.26.1
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/charmbracelet/bubbles v1.0.0
