@@ -19,9 +19,15 @@
 
 **Real-time, AI-assisted log triage. Silent on noise, speaks on signal.**
 
+When a local stack breaks, say a `docker compose` of half a dozen services, you scroll through
+thousands of routine lines to find the one that matters.
+
 logscry tails a log or event stream as it happens, does cheap local scoring to tell
 routine noise from genuine anomalies, and escalates **only** the anomalies to an LLM for
 a short, structured explanation — while staying quiet on everything else.
+
+logscry is not a log store or a dashboard (Loki, SigNoz, Graylog): it stores and indexes none of your
+logs, it watches the stream while you do.
 
 ## Demo
 
