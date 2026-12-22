@@ -67,13 +67,15 @@ Terminal setup:
   that logscry stacks the panes).
 - Font size **~15–16px** so the text is legible in a GIF.
 
-Then, in two terminals:
+Then, in two terminals. In the first, start the demo stream:
 
 ```sh
-# Terminal 1 — start the demo stream
 docker compose -f examples/demo/docker-compose.yml up
+```
 
-# Terminal 2 — record logscry
+In the second, record logscry:
+
+```sh
 asciinema rec demo.cast \
   --command "./bin/logscry --docker-name '^(api|worker)$' --llm-model gemma2:2b"
 ```

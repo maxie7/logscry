@@ -136,10 +136,11 @@ composes with the other sources — `logscry --journald --docker-all` follows bo
 > **Journal access.** Reading the **system** journal requires membership of the
 > `systemd-journal` group, or root. Without it `journalctl` still runs and still
 > streams — but only *your own session's* logs, with nothing from any system service.
-> Nothing errors; you just see far less than you expected. Grant access once with:
+> Nothing errors; you just see far less than you expected. Grant access once with
+> this, then log out and back in:
 >
 > ```sh
-> sudo usermod -aG systemd-journal $USER    # then log out and back in
+> sudo usermod -aG systemd-journal $USER
 > ```
 >
 > logscry checks for this at startup and says so in the status bar (or on stderr with

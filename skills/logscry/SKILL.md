@@ -124,10 +124,10 @@ the flag; on a finite source logscry waits for them before exiting.
 `http://localhost:11434/v1` (Ollama), model `gemma2:2b`. Check it is up with
 `curl -s localhost:11434/api/tags`. Pick another with `--llm-model`.
 
-**Remote model:** only with the user's consent.
+**Remote model:** only with the user's consent. The key goes in the environment, never in a flag:
 
 ```sh
-export LOGSCRY_API_KEY=...        # never a flag
+export LOGSCRY_API_KEY=...
 logscry --plain --export a.jsonl --llm-anonymize \
   --llm-url https://api.openai.com/v1 --llm-model gpt-4o-mini -- ./app
 ```

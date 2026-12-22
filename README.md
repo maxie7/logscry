@@ -99,50 +99,55 @@ This builds with your own Go, 1.26.1 or newer, so the binary carries that toolch
 library. The release archives are built with the toolchain `go.mod`'s `toolchain` line names, the
 latest 1.26 patch release.
 
-**From source** — for contributors, or to build a specific commit:
+**From source** — for contributors, or to build a specific commit. The binary lands in `./bin/logscry`:
 
 ```sh
 git clone https://github.com/maxie7/logscry.git && cd logscry
-make build          # -> ./bin/logscry
+make build
 ```
 
 ## Quick start
 
-The examples below use `./bin/logscry` (the from-source path); a downloaded or `go
-install`ed binary is just `logscry`.
+These commands use `logscry` from your `PATH`; from a source build, type `./bin/logscry` instead.
+Start with a dry run on the containers you already have running. It needs no model:
 
 ```sh
-# build the single binary -> ./bin/logscry
-make build
-
-# follow all Docker containers, auto-attaching to new ones
-./bin/logscry --docker-all
-
-# run a program and watch its stdout+stderr
-./bin/logscry -- ./myapp
-
-# tail a log file (keys come from /dev/tty, so stdin stays free for logs)
-tail -f /var/log/app.log | ./bin/logscry
-
-# follow the systemd journal (Linux; see the note in docs/configuration.md on journal access)
-./bin/logscry --journald
-
-# ...or just some units, at warning and above
-./bin/logscry --journald-unit nginx --journald-unit sshd --journald-priority 4
-
-# see what WOULD escalate without calling an LLM (no model needed)
-./bin/logscry --docker-all --explain-dry-run
+logscry --docker-all --explain-dry-run
 ```
 
-Following Docker needs Docker Engine 19.03 or newer (API 1.40); an older daemon fails at once
-with `docker: list: … client version … is too new`.
+The stream scrolls on the left. On the right (below it, in a terminal under 100 columns), each kind of
+line logscry would have asked a model about gets one card, with its score and the reasons; no cards means
+nothing crossed the threshold. A new `ERROR` counts only after a warmup of 30 seconds and 100 lines; a
+`FATAL` counts at once. Containers started later are followed too. Docker Engine must be 19.03 or newer
+(API 1.40); an older daemon fails at once with `docker: list: … client version … is too new`.
 
-Explanations use a local Ollama by default (`http://localhost:11434/v1`). Pull a model
-and go:
+Explanations use a local Ollama by default (`http://localhost:11434/v1`, model `gemma2:2b`). Pull the
+model, then run the same command without `--explain-dry-run`:
 
 ```sh
 ollama pull gemma2:2b
-./bin/logscry --docker-all --llm-model gemma2:2b
+logscry --docker-all
+```
+
+The other sources work the same way, with or without a model. Run a program and watch its stdout and
+stderr:
+
+```sh
+logscry -- ./myapp
+```
+
+Tail a log file (keys come from `/dev/tty`, so stdin stays free for logs):
+
+```sh
+tail -f /var/log/app.log | logscry
+```
+
+Follow the systemd journal, on Linux; without the right group you see only your own session's logs (see
+[Journal access](docs/configuration.md#journald---journald-linux-only)). For one unit at warning and
+above, use `--journald-unit nginx --journald-priority 4`; repeat `--journald-unit` for more:
+
+```sh
+logscry --journald
 ```
 
 Point it at any OpenAI-compatible endpoint (OpenAI, Groq, …) with `--llm-url` and
@@ -150,7 +155,7 @@ Point it at any OpenAI-compatible endpoint (OpenAI, Groq, …) with `--llm-url` 
 
 ```sh
 export LOGSCRY_API_KEY=sk-...
-./bin/logscry --docker-all \
+logscry --docker-all \
   --llm-url https://api.openai.com/v1 --llm-model gpt-4o-mini
 ```
 
