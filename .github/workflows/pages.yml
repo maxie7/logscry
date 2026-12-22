@@ -76,6 +76,26 @@ jobs:
             exit 1
           fi
 
+      # Interactive zsh, the macOS default, does not treat # as a comment: a pasted comment line runs
+      # a command named "#", and a trailing one hands its words to the command before it. So sh
+      # blocks hold commands only, inside a blockquote too, and also in the files the site links to
+      # but does not carry. A # inside a word, a URL, quotes or ${VERSION##*/v} is no comment.
+      - name: Shell comment guard
+        run: |
+          if ! awk '
+            FNR == 1 { sh = 0 }
+            { line = $0; sub(/^( *>)+/, "", line) }
+            line ~ /^ *```/ { sh = !sh && line ~ /^ *```(sh|bash|zsh|shell)[ \t]*$/; blocks += sh; next }
+            sh {
+              gsub(/\047[^\047]*\047|"[^"]*"/, "Q", line)
+              if (line ~ /(^|[ \t;&|()<>])#/) { print FILENAME ":" FNR ": " $0; bad = 1 }
+            }
+            END { if (!blocks) { print "no sh block found: the guard checked nothing"; bad = 1 }; exit bad }
+          ' README.md docs/*.md CONTRIBUTING.md RECORDING.md skills/logscry/SKILL.md; then
+            echo "::error::a sh block holds commands only; move the comments above into the prose"
+            exit 1
+          fi
+
       - name: Build with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:

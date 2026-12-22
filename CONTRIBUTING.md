@@ -22,10 +22,11 @@ for closing keywords: `Closes #N` once, for the issue the PR closes, and every o
 
 ## Before you open a PR
 
-Run the full verify loop from a clean tree; all of it must be green:
+Run the full verify loop from a clean tree; all of it must be green, and `gofmt -l .` must
+print nothing:
 
 ```sh
-gofmt -l .          # must print nothing
+gofmt -l .
 go vet ./...
 golangci-lint run
 go test ./...
