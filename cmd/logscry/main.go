@@ -30,6 +30,9 @@
 // dry-run only — it runs the scorer, not a model — and this file swaps in the three pieces
 // that differ: the source, the capture-clocked coalescer, and the export writer that waits
 // for its disk rather than dropping.
+//
+// Demo (#191): --demo runs the built-in demo stream as the only source. It is a live source like
+// the others, and nothing after ingestion knows about it.
 package main
 
 import (
@@ -383,6 +386,10 @@ func sources(cfg config.Config) ([]ingest.Source, bool) {
 	if cfg.Replay != "" {
 		// Configuration guarantees it is the only one (see config.validateReplay).
 		return []ingest.Source{ingest.NewReplaySource(cfg.Replay, cfg.ReplaySpeed)}, false
+	}
+	if cfg.Demo {
+		// The only one as well (see config.validateDemo).
+		return []ingest.Source{ingest.NewDemoSource()}, false
 	}
 	var out []ingest.Source
 	if len(cfg.Argv) > 0 {

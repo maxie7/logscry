@@ -109,7 +109,16 @@ make build
 ## Quick start
 
 These commands use `logscry` from your `PATH`; from a source build, type `./bin/logscry` instead.
-Start with a dry run on the containers you already have running. It needs no model:
+Start with the built-in demo. It needs no Docker and no model:
+
+```sh
+logscry --demo --explain-dry-run
+```
+
+Two made-up services log routine lines, and about 17 seconds in, one card appears: the `worker` cannot
+reach Postgres. Nothing else is flagged; `q` quits.
+
+Then a dry run on the containers you already have running, which needs no model either:
 
 ```sh
 logscry --docker-all --explain-dry-run
@@ -165,8 +174,9 @@ while ingestion continues, and `q` quits. logscry falls back to plain line outpu
 own when stdout is not a terminal, so piping and redirecting never see escape codes
 (force it with `--plain`).
 
-The fastest way to see all of this is the **[demo](https://github.com/maxie7/logscry/tree/main/examples/demo)**: one
-`docker compose up` and one `logscry --docker-all`.
+To see the same demo followed from real containers, use the
+**[demo compose](https://github.com/maxie7/logscry/tree/main/examples/demo)**: one `docker compose up` and one
+`logscry --docker-all`.
 
 ### From an AI coding agent
 

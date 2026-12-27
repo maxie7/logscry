@@ -16,6 +16,8 @@ traffic scrolls past unremarked.
 
 ## Run it
 
+`logscry --demo` runs these same two services inside logscry, with no Docker and no clone.
+
 Two terminals. First, start the stream:
 
 ```sh
