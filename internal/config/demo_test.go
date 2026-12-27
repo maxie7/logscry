@@ -46,3 +46,11 @@ func TestDemoIsTheOnlySource(t *testing.T) {
 		}
 	}
 }
+
+// TestDemoIsFlagOnly: like --replay, a mode of one invocation. A config file that turned every run
+// into the demo would hide the user's own logs.
+func TestDemoIsFlagOnly(t *testing.T) {
+	if _, err := Load([]string{"--config", writeConfig(t, "demo: true\n")}); err == nil {
+		t.Error("config file key accepted: demo")
+	}
+}

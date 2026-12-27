@@ -109,6 +109,10 @@ type Config struct {
 	// be a trap.
 	Replay      string  `yaml:"-"`
 	ReplaySpeed float64 `yaml:"-"`
+
+	// Demo runs the built-in demo stream as the only source (--demo, issue #191). Flag-only for
+	// the same reason.
+	Demo bool `yaml:"-"`
 }
 
 // errReplayNeedsDryRun is the one line a replay without dry-run gets. Replay is a
@@ -128,6 +132,32 @@ func (c Config) validateReplay() error {
 	if !c.ExplainDryRun {
 		return errReplayNeedsDryRun
 	}
+	if live := c.liveSources(); len(live) > 0 {
+		return fmt.Errorf("--replay cannot be combined with %s: a replay is one capture on its own clock, "+
+			"and a live source would put a second clock into the same run", strings.Join(live, ", "))
+	}
+	return nil
+}
+
+// validateDemo checks the demo against the resolved configuration, as validateReplay does.
+func (c Config) validateDemo() error {
+	if !c.Demo {
+		return nil
+	}
+	others := c.liveSources()
+	if c.Replay != "" {
+		others = append(others, "--replay")
+	}
+	if len(others) > 0 {
+		return fmt.Errorf("--demo cannot be combined with %s: the demo is a built-in stream, "+
+			"and it runs as the only source", strings.Join(others, ", "))
+	}
+	return nil
+}
+
+// liveSources names the live sources the resolved configuration asks for, stdin aside: it is read
+// only when there is no other source.
+func (c Config) liveSources() []string {
 	var live []string
 	if len(c.Argv) > 0 {
 		live = append(live, "a subprocess (--)")
@@ -138,11 +168,7 @@ func (c Config) validateReplay() error {
 	if c.Journald.Enabled || len(c.Journald.Units) > 0 {
 		live = append(live, "--journald")
 	}
-	if len(live) > 0 {
-		return fmt.Errorf("--replay cannot be combined with %s: a replay is one capture on its own clock, "+
-			"and a live source would put a second clock into the same run", strings.Join(live, ", "))
-	}
-	return nil
+	return live
 }
 
 // normalizeAnonymizeSuffixes reads each configured bare-host suffix without its dots, on the
@@ -212,12 +238,14 @@ func Load(args []string) (Config, error) {
 	// set, so -h still lists them alongside everything else.
 	path := fs.String("config", "", "path to a logscry.yaml config file")
 	showVersion := fs.Bool("version", false, "print version and exit")
-	// --replay and --replay-speed are flag-only for the same reason "--" is: a mode of THIS
+	// --replay, --replay-speed and --demo are flag-only for the same reason "--" is: a mode of THIS
 	// invocation, never a setting a config file should be able to switch on.
 	replay := fs.String("replay", "",
 		"replay a `journalctl -o json` capture on its own clock (requires --explain-dry-run)")
 	replaySpeed := fs.String("replay-speed", "max",
 		"replay pacing: max, or a multiple of real time such as 1x or 10x")
+	demo := fs.Bool("demo", false,
+		"run the built-in demo stream as the only source: routine traffic and one real fault about 17s in")
 	b := bind(fs, cfg)
 
 	if err := fs.Parse(flagArgs); err != nil {
@@ -246,6 +274,7 @@ func Load(args []string) (Config, error) {
 
 	cfg.LLM.APIKey = os.Getenv(apiKeyEnv)
 	cfg.Argv = argv
+	cfg.Demo = *demo
 	cfg.Replay = *replay
 	speed, err := parseReplaySpeed(*replaySpeed)
 	if err != nil {
@@ -267,6 +296,10 @@ func Load(args []string) (Config, error) {
 	}
 	if err := cfg.Journald.Validate(); err != nil {
 		return Config{}, fmt.Errorf("journald config: %w", err)
+	}
+	// Before validateReplay, so --demo beside --replay is told about the conflict, not about dry-run.
+	if err := cfg.validateDemo(); err != nil {
+		return Config{}, err
 	}
 	if err := cfg.validateReplay(); err != nil {
 		return Config{}, err
