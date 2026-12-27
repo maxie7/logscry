@@ -7985,6 +7985,69 @@ tool, recorded here so the reasoning survives. Epic numbers stay reserved for fe
 
       Released as **v0.12.46**.
 
+- [x] **`--demo` runs the demo stream inside logscry** — #191. The fastest way to see logscry work
+      was `examples/demo`: clone, build, `docker compose up`, pull a model. `logscry --demo
+      --explain-dry-run` needs only the binary: the same two services run in the process, routine
+      lines stay quiet, and the worker's one FATAL gets a would-escalate card about 17 s in.
+
+      **Decisions.**
+      1. **The only source, until quit.** `demo:api` and `demo:worker` come from one source, each
+         line on the stream its script uses. A subprocess, `--docker-*`, `--journald` or `--replay`
+         beside it is refused on the resolved configuration, as `--replay` refuses live sources, and
+         the flag is not a config file key. A demo that ended would leave the TUI at ENDED and never
+         show traffic resuming after the fault.
+      2. **A piped stdin is ignored, not refused.** Stdin is read only when no other source is
+         configured, and `x | logscry --docker-all` already ignores it. A refusal for `--demo` alone
+         would be inconsistent, and would hit every shell that hands its children an open pipe: ssh,
+         CI runners, AI agents.
+      3. **Drift is caught by a test, not by sharing the scripts.** Running them from the binary
+         needs `sh`, which Windows lacks, and leaves no clock to inject.
+         `TestDemoMatchesTheScripts` sources each script with `sleep` replaced by a function that
+         exits at the 400th tick, past the 360 after which every modulus has come round. It compares
+         stdout, stderr and the two together, with the compose file's `INTERVAL` and `FAULT_AFTER`.
+      4. **Live time is the wall clock's.** The coalescer's timer and the pipeline's `time.Now()`
+         work as for any live source. Tests put the source on a virtual clock and use replay's path
+         (`CoalesceSourceTime`, `SourceTime`), so two hours are scored in under a second.
+      5. **The wait follows each tick; there is no schedule to catch up with.** After a stall, a
+         schedule would emit the missed ticks at once, and a clump of routine lines is a burst.
+
+      **Evidence, each predicted first.**
+
+      | | Predicted | Measured |
+      |---|---|---|
+      | 120 ticks, default config, virtual clock | 261 lines, 1 escalation: worker tick 18, at 17.2 s, score 1.00 | the same (held) |
+      | 7,200 ticks (2 h) | still 1 | 1 (held) |
+      | `timeout 25 logscry --demo --explain-dry-run --plain` | 55 events, 1 `WOULD ESCALATE` at about 17.2 s, empty stderr | 55, 1 at 17.24 s, empty (held) |
+      | The same with a stub model | 1 request, 1 `ESCALATED`, 1 `EXPLAINED` | the same (held) |
+      | The TUI under a pty, `q` after 20 s | exit 0, one card, 1 export line | the same, the card drawn at 17.34 s (held) |
+      | Ten boots, 58,172 entries, default flags and no warmup, v0.12.47 against the branch | all 20 byte-identical, 59 and 165 records | the same (held) |
+
+      **Tests.** Red on main by assertion, through existing API only: `TestDemoIsAccepted`,
+      `TestDemoIsTheOnlySource` (`internal/config`), `TestSourcesDemo` and
+      `TestDemoRunsAndIgnoresPipedStdin` (`cmd/logscry`), the last with a FATAL waiting on the pipe.
+      With the feature: `TestDemoEscalatesOnlyTheFault`, `TestDemoMatchesTheScripts`,
+      `TestDemoStopsOnCancel` and `TestDemoIsFlagOnly`.
+
+      **Mutants.** Twelve, each red:
+      - the fault never emitted, emitted a tick late, or repeated: the escalation test and the
+        drift guard;
+      - the fault on stdout: the drift guard, and the escalation test's stream and reasons. The
+        count does not see it: FATAL alone is 1.0, which is also the severity cap;
+      - the api's `ERROR` on stdout: the drift guard only, since it scores 0.60 instead of 0.90 and
+        stays quiet either way;
+      - one line changed: the drift guard;
+      - a 2 s interval: the escalation test and the drift guard;
+      - no pacing on the wall clock: the entry-point test;
+      - no exclusivity check, `--replay` left out of it, or the check run after replay's own:
+        `TestDemoIsTheOnlySource`;
+      - stdin read beside the demo: `TestSourcesDemo` and the entry-point test.
+
+      **Out of scope:** scoring, the pipeline and the anonymizer, none of which changed; refusing a
+      piped stdin beside another source, which would be a change to every source. Nothing found on
+      the way; nothing filed.
+
+      Released as **TODO-VERSION**.
+
 - [x] **`Restore` resolves a nested mapping by rule, not by map order** — #50, filed from the
       rejected widening of detector 4 in #46. `Restore` ranged over `m.byToken`, a Go map, and
       ran one `strings.ReplaceAll` per token, with no fixpoint. If a mapping's VALUE contained

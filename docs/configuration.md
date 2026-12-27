@@ -7,6 +7,7 @@ Key flags:
 
 | Flag | Default | What it does |
 |---|---|---|
+| `--demo` | off | Run the built-in demo stream as the only source: routine traffic, and one real fault about 17 s in; runs until you quit (since `TODO-VERSION`) |
 | `--docker-all` | off | Follow all Docker containers, auto-attaching to new ones |
 | `--docker-name <re>` | — | Follow containers whose name matches a regexp |
 | `--docker-tail <n>` | `100` | Lines of history fetched per container on first attach (`all` for everything); a restarted container resumes after the last line read, until the container is removed |
